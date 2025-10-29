@@ -147,7 +147,7 @@ word *load_map(FILE *gamemaps, struct level_header *header, uint map) {
 	}
 	
 	DEBUG_PRINT(1, "Loading Carmack-compressed data...")
-	fread(carmack_buffer, sizeof(word), header->cc_length[map] / 2, gamemaps); // the length is in bytes
+	fread(carmack_buffer, sizeof(word), (header->cc_length[map] + 1) / 2, gamemaps); // the length is in bytes
 	
 	word rlew_compressed_length = *(carmack_buffer++) / 2; // stored in bytes, we want in words
 	word *rlew_buffer = malloc(rlew_compressed_length * sizeof(word));
