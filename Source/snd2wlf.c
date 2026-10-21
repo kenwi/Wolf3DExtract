@@ -158,7 +158,7 @@ int main(int argc, char *argv[]) {
 
 /*-[ FUNCTION IMPLEMENTATIONS ]-----------------------------------------------*/
 
-int convert_sound() {
+int convert_sound(void) {
 	//Read length of the sound data from the header
 	uint32_t length = read_uint32();
 	
@@ -261,20 +261,20 @@ void write_imf_element(uint8_t opl, uint8_t data, uint16_t delay, uint16_t *coun
 // we first read the individual bytes in their original order, then we OR them
 // bitwise like a little-endian number.
 
-uint32_t read_uint8() {
+uint32_t read_uint8(void) {
 	uint8_t byte[1] = {0x00};
 	fread(byte, sizeof(uint8_t), 1, stdin);
 	return byte[0];
 }
 
-uint32_t read_uint16() {
+uint32_t read_uint16(void) {
 	uint8_t byte[2] = {0x00, 0x00};
 	fread(byte, sizeof(uint8_t), 2, stdin);
 	uint32_t result = ((uint16_t)byte[0])<<0 | ((uint16_t)byte[1])<<8;
 	return result;
 }
 
-uint32_t read_uint32() {
+uint32_t read_uint32(void) {
 	uint8_t byte[4] = {0x00, 0x00, 0x00, 0x00};
 	fread(byte, sizeof(uint8_t), 4, stdin);
 	uint32_t result = ((uint32_t)byte[0])<<0 | ((uint32_t)byte[1])<<8 | ((uint32_t)byte[2])<<16| ((uint32_t)byte[3])<<24;
