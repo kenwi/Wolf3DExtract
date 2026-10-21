@@ -1,0 +1,32 @@
+# Extras
+
+Small helpers that are not part of the extractor itself. They work on the files
+the shell scripts produce.
+
+## map2png.py
+
+Renders a level's wall plane to a PNG, using the textures from
+`extract_textures.sh`. This is handy for checking that a level was extracted
+correctly, or for getting an overview of the maps before looking at them in the
+game.
+
+Extract a map first, then render it:
+
+    cd "Shell scripts"
+    ../Source/wolf3dextract -lm 1 1 0 > Maps/e1_l1_m0.w3dmap
+    ../Extras/map2png.py Maps/e1_l1_m0.w3dmap -s 16 -o e1l1.png
+
+Options:
+
+* `-t`, `--textures DIR` – where the textures are (default: `./textures`).
+* `-s`, `--scale N` – pixels per tile (default: 16; one texture is 64 × 64).
+* `-o`, `--output FILE` – PNG to write (default: the map file with `.png`).
+* `--flat-floor` – do not shade floors by their area code.
+
+Walls use the same texture pair the game picks in `SetupWalls()`: the even VSWAP
+chunk for north/south faces, the following odd one for east/west faces. Doors
+use the ordinary, locked or elevator door texture according to their tile value.
+Floors have no texture in Wolfenstein 3D, so they are drawn as a flat colour
+shaded by the tile's area code; that makes the individual rooms visible.
+
+The script needs [Pillow](https://python-pillow.org) (`pip install pillow`).
