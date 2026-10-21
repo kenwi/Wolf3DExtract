@@ -9,6 +9,10 @@ which is a 64x64 grid of little-endian 16-bit tile values (plane 0, the walls,
 doors and floors). The textures are read from the directory that
 `extract_textures.sh` writes to.
 
+Only walls that border a room, corridor or door are drawn; the solid rock that
+fills the rest of a Wolfenstein 3D level is left dark, because it is never
+visible in the game. Use --all-walls to draw every tile.
+
 Usage:
     map2png.py Maps/e1_l1_m0.w3dmap -o e1l1.png
     map2png.py Maps/e1_l1_m0.w3dmap --textures ../"Shell scripts"/textures -s 32
@@ -30,6 +34,7 @@ except ImportError:  # pragma: no cover
 TILE = 64          # textures are 64x64 texels
 MAPSIZE = 64       # Wolfenstein 3D maps are always 64x64 tiles
 DOORWALL = 98      # first door texture, must match DOORWALL in WL_DRAW.C
+VOID_COLOR = (12, 12, 16)  # solid rock that no room touches
 
 
 def load_plane(path):
@@ -86,6 +91,31 @@ def door_chunk(tile):
     return DOORWALL                  # ordinary door
 
 
+def is_wall(tile):
+    """Walls, including the elevator switch tile (21)."""
+    return 1 <= tile <= 63
+
+
+def is_door(tile):
+    """Door tiles, ordinary, locked and elevator doors."""
+    return 90 <= tile <= 101
+
+
+def is_open(tile):
+    """Tiles you can walk through: empty space, doors and area (room) tiles."""
+    return tile == 0 or is_door(tile) or 106 <= tile < 144
+
+
+def borders_open_space(plane, x, y):
+    """Whether a wall tile has a walkable tile next to one of its four sides."""
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < MAPSIZE and 0 <= ny < MAPSIZE:
+            if is_open(plane[ny * MAPSIZE + nx]):
+                return True
+    return False
+
+
 def floor_color(tile):
     """False colour for a walkable tile.
 
@@ -99,16 +129,23 @@ def floor_color(tile):
     return (shade, shade, shade + 4)
 
 
-def render(plane, textures, tile_size, shade_floors=True):
+def render(plane, textures, tile_size, shade_floors=True, all_walls=False):
     width = height = MAPSIZE * tile_size
     image = Image.new("RGB", (width, height))
 
     for y in range(MAPSIZE):
         for x in range(MAPSIZE):
             tile = plane[y * MAPSIZE + x]
-            if 1 <= tile <= 63:
-                patch = textures[wall_chunk(tile)]
-            elif 90 <= tile <= 101:
+            if is_wall(tile):
+                # Most of a Wolfenstein 3D level is filled with wall tiles,
+                # including the solid rock that can never be seen. Only draw a
+                # wall when it borders a room, corridor or door; the rest is
+                # left as void so the actual layout stands out.
+                if all_walls or borders_open_space(plane, x, y):
+                    patch = textures[wall_chunk(tile)]
+                else:
+                    patch = Image.new("RGB", (TILE, TILE), VOID_COLOR)
+            elif is_door(tile):
                 patch = textures[door_chunk(tile)]
             else:
                 # 0 and 106..143 are walkable, anything else is not a valid
@@ -137,6 +174,9 @@ def main():
                         help="pixels per tile (default: 16)")
     parser.add_argument("--flat-floor", action="store_true",
                         help="do not shade the floors by their area code")
+    parser.add_argument("--all-walls", action="store_true",
+                        help="draw every wall tile, including the solid rock "
+                             "that no room touches")
     args = parser.parse_args()
 
     if args.scale < 1:
@@ -145,7 +185,7 @@ def main():
     output = args.output or os.path.splitext(args.map)[0] + ".png"
     plane = load_plane(args.map)
     image = render(plane, Textures(args.textures), args.scale,
-                   not args.flat_floor)
+                   not args.flat_floor, args.all_walls)
     image.save(output)
     print(output)
 

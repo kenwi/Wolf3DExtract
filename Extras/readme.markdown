@@ -22,11 +22,18 @@ Options:
 * `-s`, `--scale N` – pixels per tile (default: 16; one texture is 64 × 64).
 * `-o`, `--output FILE` – PNG to write (default: the map file with `.png`).
 * `--flat-floor` – do not shade floors by their area code.
+* `--all-walls` – also draw the solid rock that no room touches.
 
 Walls use the same texture pair the game picks in `SetupWalls()`: the even VSWAP
 chunk for north/south faces, the following odd one for east/west faces. Doors
 use the ordinary, locked or elevator door texture according to their tile value.
 Floors have no texture in Wolfenstein 3D, so they are drawn as a flat colour
 shaded by the tile's area code; that makes the individual rooms visible.
+
+A Wolfenstein 3D level is mostly filled with wall tiles, including the solid
+rock that surrounds the rooms and can never be seen. Only walls that touch a
+room, corridor or door are drawn, so the stone texture appears where it really
+exists in the level instead of covering the whole map. The rest of the rock is
+left dark; `--all-walls` restores the old behaviour and draws every tile.
 
 The script needs [Pillow](https://python-pillow.org) (`pip install pillow`).
