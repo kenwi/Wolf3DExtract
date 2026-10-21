@@ -82,6 +82,21 @@ fi
 script_dir=$(cd "$(dirname "$0")" && pwd) || exit 1
 out_dir="$script_dir/pics"
 
+# Descriptive names for the individual assets, one "index<TAB>name" pair per
+# line. The index is kept as a zero-padded prefix so that sorted listings are
+# still in the original order.
+names_file="$script_dir/names/pictures.txt"
+
+asset_name() {
+	id=$1
+	fallback=$2
+	name=""
+	if [ -f "$names_file" ]; then
+		name=$(awk -v i="$id" '$1 == i { print $2; exit }' "$names_file")
+	fi
+	printf '%03d_%s' "$id" "${name:-$fallback}"
+}
+
 mkdir -p "$out_dir" || exit 1
 cd "$game_dir" || exit 1
 
@@ -119,7 +134,8 @@ fi
 
 for i in $(seq 3 134)
 do
+	out="$out_dir/$(asset_name "$i" pic).png"
 	wolf -pic "$i" \
 		| "$script_dir/vga2ppm" --woven \
-		| "$imgtool" /dev/stdin $resize_args "$out_dir/pic_$i.png"
+		| "$imgtool" /dev/stdin $resize_args "$out"
 done

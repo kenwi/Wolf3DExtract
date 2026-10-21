@@ -22,24 +22,26 @@ reports a summary at the end:
 
     ./extract_all.sh ~/Games/WOLF3D
 
-Textures and sprites are written with a descriptive name instead of a generic
-one. The extractor's index is kept as a zero-padded prefix so the files still
-sort in the original order:
+Textures, sprites and pictures are written with a descriptive name instead of a
+generic one. The extractor's index is kept as a zero-padded prefix so the files
+still sort in the original order:
 
     000_grey_stone.png
     098_door.png
     014_pot.png
     050_brown_soldier_stand_0.png
+    087_title_screen.png
 
-The names come from two plain text files in `names`, one `index<TAB>name` pair
-per line, taken from id Software's own chunk list:
+The names come from three plain text files in `names`, one `index<TAB>name` pair
+per line, taken from id Software's own chunk list and headers:
 
     names/textures.txt      106 wall textures  (-tex 0..105)
     names/sprites.txt       436 sprites        (-spr 0..435)
+    names/pictures.txt      132 pictures       (-pic 3..134)
 
 Edit those files to rename an asset, or delete a line to fall back to the
-generic `NNN_texture.png` / `NNN_sprite.png` name. Pictures, music and sounds
-keep their index-only names because id's data gives them no canonical names.
+generic `NNN_texture.png` / `NNN_sprite.png` / `NNN_pic.png` name. Music and
+sounds keep their index-only names because id's data gives them no names.
 
 The sprites, pictures and textures are written at their original size with the
 original pixels unchanged: one flat colour per pixel, no scaling, no smoothing.
