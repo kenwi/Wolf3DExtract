@@ -14,12 +14,14 @@ Extract a map first, then render it:
 
     cd "Shell scripts"
     ../Source/wolf3dextract -lm 1 1 0 > Maps/e1_l1_m0.w3dmap
-    ../Extras/map2png.py Maps/e1_l1_m0.w3dmap -s 16 -o e1l1.png
+    ../Extras/map2png.py Maps/e1_l1_m0.w3dmap -o e1l1.png
 
 Options:
 
 * `-t`, `--textures DIR` – where the textures are (default: `./textures`).
-* `-s`, `--scale N` – pixels per tile (default: 16; one texture is 64 × 64).
+* `-s`, `--scale N` – pixels per tile. The default is 64, the native size of
+  a texture, so the image is 4096 × 4096 and every texel is preserved; use a
+  smaller N for a preview (scaling is nearest neighbour).
 * `-o`, `--output FILE` – PNG to write (default: the map file with `.png`).
 * `--flat-floor` – do not shade floors by their area code.
 * `--all-walls` – also draw the solid rock that no room touches.

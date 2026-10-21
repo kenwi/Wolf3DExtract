@@ -13,9 +13,13 @@ Only walls that border a room, corridor or door are drawn; the solid rock that
 fills the rest of a Wolfenstein 3D level is left dark, because it is never
 visible in the game. Use --all-walls to draw every tile.
 
+Each tile is drawn at its texture's native 64x64 by default, so the output is
+4096x4096 and not a single texel is dropped or resampled. Pass -s N to get a
+smaller preview; N is applied with nearest neighbour.
+
 Usage:
     map2png.py Maps/e1_l1_m0.w3dmap -o e1l1.png
-    map2png.py Maps/e1_l1_m0.w3dmap --textures ../"Shell scripts"/textures -s 32
+    map2png.py Maps/e1_l1_m0.w3dmap --textures ../"Shell scripts"/textures -s 16
 
 Requires Pillow (pip install pillow).
 """
@@ -170,8 +174,9 @@ def main():
     parser.add_argument("-t", "--textures", default="textures",
                         help="directory with the extracted textures "
                              "(default: ./textures)")
-    parser.add_argument("-s", "--scale", type=int, default=16,
-                        help="pixels per tile (default: 16)")
+    parser.add_argument("-s", "--scale", type=int, default=TILE,
+                        help="pixels per tile (default: %d, the textures' "
+                             "native size, so every texel is kept)" % TILE)
     parser.add_argument("--flat-floor", action="store_true",
                         help="do not shade the floors by their area code")
     parser.add_argument("--all-walls", action="store_true",
