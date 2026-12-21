@@ -109,11 +109,19 @@ transposed  Rows and columns switched, like a transposed matrix, for textures
 flipped     Flipped upside-down, for sprites
 ==========  ====================================================================
 
+Shell scripts and extras
+========================
+The ``Shell scripts`` directory contains scripts that extract every asset in
+one go, convert them to PNG, WAV and so on, and name them after id's own chunk
+list; the ``Extras`` directory contains a small renderer that draws a level to
+a PNG, optionally with its enemies, items and pushwalls on top, and a decoder
+that reports the player start, enemies, items, doors and pushwalls of a level.
+See the readme files in those directories.
+
 Limitations & bugs
 ==================
-Currently the program can only extract maps, more types will be added as the
-formats are understood. Also, currently the output contains the padding from
-platform-specific data structure alignment; this will have to be filtered out.
+The output contains the padding from platform-specific data structure
+alignment; this will have to be filtered out.
 
 License
 =======

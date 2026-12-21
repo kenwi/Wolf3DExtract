@@ -33,3 +33,16 @@ snd2wlf
 # Tags files from Ctags #
 #########################
 tags
+
+#########################################
+# Extracted assets (generated, not source)
+#########################################
+Shell scripts/AdLib Sounds/
+Shell scripts/Digi Sounds/
+Shell scripts/Maps/
+Shell scripts/Music/
+Shell scripts/PC Sounds/
+Shell scripts/pics/
+Shell scripts/sprites/
+Shell scripts/textures/
+__pycache__/

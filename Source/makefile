@@ -1,6 +1,6 @@
 # Turn on  Clang hard-mode (error on language extensions and treat warnings as
 # errors). Always use debug symbols.
-$(CC)   = clang
+CC      = clang
 CFLAGS  = -std=c99 -g -pedantic -Werror -Wall
 OBJECTS = globals.o        \
           compression.o    \

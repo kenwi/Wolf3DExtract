@@ -184,7 +184,7 @@ size_t extract_level_atlas(struct level_atlas **buffer) {
 	}
 	free(*buffer);
 	*buffer = atlas;
-	return sizeof(atlas);
+	return sizeof(struct level_atlas);
 }
 
 size_t extract_level_header(struct level_header **buffer, uint episode, uint level) {
@@ -225,24 +225,26 @@ size_t extract_map(word **buffer, uint episode, uint level, uint map) {
 	FILE *gamemaps = fopen(maps_fname, "rb");
 	if (gamemaps == NULL) {
 		fprintf(stderr, "Error: Could not open maps file %s.\n", maps_fname);
-		return FILE_NOT_FOUND;
+		return 0;
 	}
 	
 	DEBUG_PRINT(1, "Loading header...")
 	struct level_header *header = load_header(gamemaps, episode, level);
 	if (header == NULL) {
 		fprintf(stderr, "Error: Could not load header for level %i:%i.\n", episode, level);
-		return LOAD_FAIL;
+		fclose(gamemaps);
+		return 0;
 	}
 	size_t size = header->width * header->height * sizeof(word);
 	
 	DEBUG_PRINT(1, "Loading map...\n")
 	word *result = load_map(gamemaps, header, map);
+	free(header);
+	fclose(gamemaps);
 	if (result == NULL) {
 		fprintf(stderr, "Error: Could not load map \"%s\" for level %i:%i.\n", plane_to_string[map], episode, level);
-		return LOAD_FAIL;
+		return 0;
 	}
-	free(header);
 	
 	free(*buffer);
 	*buffer = result;

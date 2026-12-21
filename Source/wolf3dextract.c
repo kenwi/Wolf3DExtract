@@ -281,10 +281,13 @@ void specify_extension(const char *ext) {
 	}
 }
 
-void print_level_atlas() {
+void print_level_atlas(void) {
 	struct level_atlas *result = NULL;
 	
 	size_t written_bytes = extract_level_atlas(&result);
+	if (written_bytes == 0 || result == NULL) {
+		return;
+	}
 	
 	written_bytes *= fwrite(&(result->rlew_tag), sizeof(word), 1, stdout);
 	for (int i = 0; i < MAX_LEVELS; ++i) {
@@ -303,6 +306,9 @@ void print_level_header(const char *restrict episode, const char *restrict level
 	uint l = (uint)strtol(level  , NULL, 10);
 	
 	size_t written_bytes = extract_level_header(&result, e, l);
+	if (written_bytes == 0 || result == NULL) {
+		return;
+	}
 	
 	for (int i = 0; i < MAP_PLANES; ++i) {
 		written_bytes *= fwrite(&(result->map_offest[i]), sizeof(int32_t), 1, stdout);
@@ -331,6 +337,9 @@ void print_level_map(const char *restrict episode, const char *restrict level, c
 	uint  m = (uint)strtol(map    , NULL, 10);
 	
 	size_t written_bytes = extract_map(&r, e, l, m);
+	if (written_bytes == 0 || r == NULL) {
+		return;
+	}
 	
 	for (word i = 0; i < 64*64; ++i) {
 		written_bytes *= fwrite(&r[i], sizeof(word), 1, stdout);
@@ -345,15 +354,21 @@ void print_level_map(const char *restrict episode, const char *restrict level, c
 }
 
 void print_pic_offsets(void) {
-	int32_t *r;
+	int32_t *r = NULL;
 	size_t   l = extract_pic_offsets(&r) / sizeof(int32_t);
+	if (r == NULL) {
+		return;
+	}
 	fwrite(r, sizeof(int32_t), l, stdout);
 	free(r);
 }
 
 void print_pic_table(void) {
-	word   *r;
+	word   *r = NULL;
 	size_t  l = extract_pic_table(&r) / sizeof(word);
+	if (r == NULL) {
+		return;
+	}
 	fwrite(r, sizeof *r, l, stdout);
 	free(r);
 }
@@ -362,6 +377,9 @@ void print_picture(const char *restrict magic_number) {
 	uint i = (uint)strtol(magic_number, NULL, 10);
 	struct picture *result = NULL;
 	size_t written_bytes = extract_pic(&result, i);
+	if (written_bytes == 0 || result == NULL) {
+		return;
+	}
 
 	int number_of_bytes = result->width * result->height;
 	written_bytes *= fwrite(&(result->width), sizeof(word), 1, stdout) * fwrite(&(result->height), sizeof(word), 1, stdout);
@@ -380,6 +398,9 @@ void print_texture(const char *restrict magic_number) {
 	byte  s[4] = {0x40, 0x00, 0x40, 0x00}; // The size of the texture in words (64=0x40)
 	byte *r    = NULL;
 	size_t written_bytes = extract_texture(&r, i);
+	if (written_bytes == 0 || r == NULL) {
+		return;
+	}
 
 	written_bytes *= fwrite(s  , sizeof(byte),     4, stdout);
 	written_bytes *= fwrite(r, sizeof(byte), 64*64, stdout);
@@ -396,6 +417,9 @@ void print_sprite(const char *restrict magic_number) {
 	byte *r    = NULL;
 
 	size_t written_bytes = extract_sprite(&r, i);
+	if (written_bytes == 0 || r == NULL) {
+		return;
+	}
 
 	written_bytes *= fwrite(s  , sizeof(byte),     4, stdout);
 	written_bytes *= fwrite(r, sizeof(byte), 64*64, stdout);

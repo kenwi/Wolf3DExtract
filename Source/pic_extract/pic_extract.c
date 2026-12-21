@@ -216,8 +216,8 @@ int load_pic_table(int force) {
 
 	DEBUG_PRINT(1, "\n\tAssigning values.")
 	for (int i = 0; i < pic_count; ++i) {
-		pic_table[i].width  = expanded_chunk[4*i  ] | expanded_chunk[4*i+1];
-		pic_table[i].height = expanded_chunk[4*i+2] | expanded_chunk[4*i+3];
+		pic_table[i].width  = expanded_chunk[4*i  ] | (expanded_chunk[4*i+1] << 8);
+		pic_table[i].height = expanded_chunk[4*i+2] | (expanded_chunk[4*i+3] << 8);
 		DEBUG_PRINT(2, "\n\t\tAssigned width %i and height %i.", pic_table[i].width, pic_table[i].height)
 	}
 
