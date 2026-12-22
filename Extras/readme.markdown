@@ -54,8 +54,14 @@ If the things plane or the sprites live somewhere else, name them explicitly:
         -o e1l1_things.png
 
 The overlay reads the same thing table as `level_info.py`, so that script must
-sit next to `map2png.py`. Patrol points are not drawn; `level_info.py` lists
-them if you need to see which enemies patrol.
+sit next to `map2png.py`. Pass `--center` to push sprites and their difficulty
+frames up half a tile so their feet sit at the tile centre, matching where
+things stand in 3D:
+
+    ../Extras/map2png.py Maps/e1_l1_m0.w3dmap --overlay --center -o e1l1_centered.png
+
+Patrol points are not drawn; `level_info.py` lists them if you need to see
+which enemies patrol.
 
 Options:
 
@@ -73,6 +79,8 @@ Options:
 * `--things FILE` – things plane to read (default: the map's `_m1` sibling).
 * `--sprites DIR` – where the sprites are (default: `./sprites`).
 * `--no-legend` – do not add the colour legend below the map.
+* `--center` – push sprites and their frames up half a tile so their feet sit
+  at the tile centre, matching their 3D position.
 
 Walls use the same texture pair the game picks in `SetupWalls()`: the even VSWAP
 chunk for north/south faces, the following odd one for east/west faces. Doors
