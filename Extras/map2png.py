@@ -20,11 +20,14 @@ smaller preview; N is applied with nearest neighbour.
 The things plane can be drawn on top as well: use --enemies for the actor
 sprites, --items for the pickups and decorations, --pushwalls to mark the
 secret walls, or --overlay for all three. Enemies get a coloured frame telling
-you which difficulty they spawn on, and a legend is added below the map.
+you which difficulty they spawn on, and a legend is added below the map. Pass
+--center to push sprites and their frames up half a tile so their feet sit at
+the tile centre, matching their position in 3D.
 
 Usage:
     map2png.py Maps/e1_l1_m0.w3dmap -o e1l1.png
     map2png.py Maps/e1_l1_m0.w3dmap --overlay -o e1l1_things.png
+    map2png.py Maps/e1_l1_m0.w3dmap --overlay --center -o e1l1_centered.png
     map2png.py Maps/e1_l1_m0.w3dmap --textures ../"Shell scripts"/textures -s 16
 
 Requires Pillow (pip install pillow).
@@ -241,15 +244,18 @@ def draw_pushwall(image, x, y, tile_size):
 
 
 def overlay_things(image, things, tile_size, sprites, draw_enemies,
-                   draw_items, draw_pushwalls):
+                   draw_items, draw_pushwalls, center=False):
     """Draw the things plane on top of the rendered map.
 
     `sprites` is a Sprites instance. Enemies get a frame in the colour of the
     difficulty they spawn on; pushwalls are marked instead of drawn because
-    they are walls, not sprites.
+    they are walls, not sprites. With `center` the sprites and their frames
+    are pushed up half a tile so their feet sit at the tile centre, matching
+    where things stand in 3D.
     """
     image = image.convert("RGBA")
     enemies = level_info.enemy_table() if draw_enemies else {}
+    shift = tile_size // 2 if center else 0
 
     for y in range(MAPSIZE):
         for x in range(MAPSIZE):
@@ -273,11 +279,24 @@ def overlay_things(image, things, tile_size, sprites, draw_enemies,
             sprite = sprites[sprite_index]
             if tile_size != TILE:
                 sprite = sprite.resize((tile_size, tile_size), Image.NEAREST)
-            image.alpha_composite(sprite, (x * tile_size, y * tile_size))
+
+            # Wolfenstein 3D places a thing at the centre of its tile on the
+            # floor. The sprite images have their feet on the bottom row, so
+            # with --center they are pushed up half a tile to put that base
+            # at the tile centre, where the thing stands in 3D. The difficulty
+            # frame moves with the sprite.
+            dest_x = x * tile_size
+            dest_y = y * tile_size - shift
+            if dest_y < 0:
+                sprite = sprite.crop((0, -dest_y, sprite.width,
+                                      sprite.height))
+                dest_y = 0
+            image.alpha_composite(sprite, (dest_x, dest_y))
 
             if draw_enemies and thing in enemies:
                 skill = enemies[thing][3]
-                draw_frame(image, x * tile_size, y * tile_size, tile_size,
+                draw_frame(image, x * tile_size,
+                           y * tile_size - shift, tile_size,
                            SKILL_COLORS[skill])
 
     return image
@@ -309,7 +328,7 @@ def add_legend(image, entries, tile_size):
 
 def render(plane, textures, tile_size, shade_floors=True, all_walls=False,
            things=None, sprites=None, draw_enemies=False, draw_items=False,
-           draw_pushwalls=False):
+           draw_pushwalls=False, center=False):
     width = height = MAPSIZE * tile_size
     image = Image.new("RGB", (width, height))
 
@@ -341,7 +360,7 @@ def render(plane, textures, tile_size, shade_floors=True, all_walls=False,
         return image
 
     image = overlay_things(image, things, tile_size, sprites,
-                           draw_enemies, draw_items, draw_pushwalls)
+                           draw_enemies, draw_items, draw_pushwalls, center)
     return image.convert("RGB")
 
 
@@ -379,6 +398,9 @@ def main():
                         help="mark the secret pushwalls")
     parser.add_argument("--no-legend", action="store_true",
                         help="do not add the frame colour legend below the map")
+    parser.add_argument("--center", action="store_true",
+                        help="push sprites up half a tile so their feet sit "
+                             "at the tile centre, matching their 3D position")
     args = parser.parse_args()
 
     if args.scale < 1:
@@ -405,7 +427,8 @@ def main():
 
     image = render(plane, Textures(args.textures), args.scale,
                    not args.flat_floor, args.all_walls,
-                   things, sprites, draw_enemies, draw_items, draw_pushwalls)
+                   things, sprites, draw_enemies, draw_items, draw_pushwalls,
+                   args.center)
 
     if (draw_enemies or draw_pushwalls) and not args.no_legend:
         entries = []
